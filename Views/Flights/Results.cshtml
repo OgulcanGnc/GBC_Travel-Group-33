@@ -1,0 +1,71 @@
+@model FlightSearchViewModel
+@{
+    ViewData["Title"] = ViewData["PageTitle"]?.ToString() ?? "Flight Search Results";
+}
+
+<div class="card mb-4"><div class="card-body"><partial name="_FlightSearchForm" model="Model" /></div></div>
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <form id="filterForm" asp-action="Search" method="get" class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Filter</h2>
+                @* keep the search values while filtering *@
+                <input type="hidden" name="From" value="@Model.From" />
+                <input type="hidden" name="To" value="@Model.To" />
+                <input type="hidden" name="Date" value="@Model.Date?.ToString("yyyy-MM-dd")" />
+                <input type="hidden" name="Passengers" value="@Model.Passengers" />
+
+                <label class="form-label">Price range</label>
+                <div class="input-group mb-3">
+                    <input name="MinPrice" type="number" min="0" step="1" class="form-control" placeholder="Min $" value="@Model.MinPrice" />
+                    <input name="MaxPrice" type="number" min="0" step="1" class="form-control" placeholder="Max $" value="@Model.MaxPrice" />
+                </div>
+
+                <label class="form-label">Airline</label>
+                @foreach (var airline in Model.AllAirlines)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="Airlines" value="@airline" id="air-@airline.Replace(" ", "")"
+                               checked="@Model.Airlines.Contains(airline)" />
+                        <label class="form-check-label" for="air-@airline.Replace(" ", "")">@airline</label>
+                    </div>
+                }
+
+                <button type="submit" class="btn btn-brand w-100 mt-3">Apply filters</button>
+                <a class="btn btn-link w-100 mt-1" asp-action="Search" asp-route-From="@Model.From" asp-route-To="@Model.To"
+                   asp-route-Date="@Model.Date?.ToString("yyyy-MM-dd")" asp-route-Passengers="@Model.Passengers">Clear filters</a>
+            </div>
+        </form>
+    </aside>
+
+    <section class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h1 class="h5 mb-0">@Model.Results.Count flight@(Model.Results.Count == 1 ? "" : "s") found</h1>
+            <div class="d-flex align-items-center gap-2">
+                <label for="Sort" class="small text-muted mb-0">Sort by</label>
+                <select id="Sort" name="Sort" form="filterForm" class="form-select form-select-sm w-auto" data-autosubmit>
+                    <option value="price_asc" selected="@(Model.Sort is null or "price_asc")">Price: low to high</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+                    <option value="depart" selected="@(Model.Sort == "depart")">Departure: earliest first</option>
+                </select>
+            </div>
+        </div>
+
+        @if (Model.Results.Any())
+        {
+            @foreach (var flight in Model.Results)
+            {
+                <partial name="_FlightCard" model="flight" />
+            }
+        }
+        else
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>No flights match your search.</strong>
+                Try a different date, remove a filter, or search with fewer passengers.
+                <a asp-action="Index" class="alert-link">See all flights</a>
+            </div>
+        }
+    </section>
+</div>

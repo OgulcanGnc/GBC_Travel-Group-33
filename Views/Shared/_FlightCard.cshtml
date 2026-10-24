@@ -1,0 +1,64 @@
+@model Flight
+@functions {
+    static string Code(string s) { var a = s.IndexOf('('); var b = s.IndexOf(')'); return a >= 0 && b > a ? s.Substring(a + 1, b - a - 1) : s; }
+}
+<div class="card result-card mb-3">
+    <div class="row g-0">
+        <div class="col-md-4 col-lg-3">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Destination" class="hotel-thumb" loading="lazy" />
+            }
+            else
+            {
+                <div class="hotel-thumb deal-route-panel">
+                    <div class="deal-codes">@Code(Model.Origin)<span>&rarr;</span>@Code(Model.Destination)</div>
+                    <div class="deal-codes-sub">@Model.StopsText</div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8 col-lg-9">
+            <div class="card-body hotel-body">
+                <div class="hotel-info">
+                    <h5 class="card-title mb-1">@Model.Airline <span class="text-muted">@Model.FlightNumber</span></h5>
+                    <div class="summary-location mb-2 small">
+                        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                        </svg>
+                        <span>@Model.Origin &rarr; @Model.Destination</span>
+                    </div>
+                    <div class="timeline timeline-sm mb-2">
+                        <div>
+                            <div class="t-time">@Model.DepartureTime.ToString("HH:mm")</div>
+                            <div class="t-code">@Code(Model.Origin)</div>
+                        </div>
+                        <div class="t-mid">
+                            @Model.StopsText
+                            <span class="t-line" aria-hidden="true"></span>
+                        </div>
+                        <div class="text-end">
+                            <div class="t-time">@Model.ArrivalTime.ToString("HH:mm")</div>
+                            <div class="t-code">@Code(Model.Destination)</div>
+                        </div>
+                    </div>
+                    <ul class="amenity-list mb-0">
+                        <li class="amenity-chip">@Model.DepartureTime.ToString("ddd, MMM d")</li>
+                        <li class="amenity-chip">@Model.StopsText</li>
+                    </ul>
+                </div>
+                <div class="hotel-price text-end">
+                    <div class="price">$@Model.Price.ToString("N0") <span class="per">/ person</span></div>
+                    @if (Model.SeatsAvailable <= 10)
+                    {
+                        <span class="badge-low d-inline-block my-2">Only @Model.SeatsAvailable seats left</span>
+                    }
+                    else
+                    {
+                        <div class="my-2"><span class="rooms-pill">@Model.SeatsAvailable seats available</span></div>
+                    }
+                    <div><a class="btn btn-brand btn-sm" asp-controller="Flights" asp-action="Details" asp-route-id="@Model.Id">View details</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
