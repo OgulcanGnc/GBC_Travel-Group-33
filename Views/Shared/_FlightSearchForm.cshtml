@@ -1,0 +1,25 @@
+@model FlightSearchViewModel
+<form asp-controller="Flights" asp-action="Search" method="get" class="search-form search-form-flights">
+    <div>
+        <label class="form-label" for="From">From</label>
+        <input id="From" name="From" value="@Model.From" class="form-control" placeholder="e.g., Toronto (YYZ)" />
+    </div>
+    <div>
+        <label class="form-label" for="To">To</label>
+        <input id="To" name="To" value="@Model.To" class="form-control" placeholder="e.g., Vancouver (YVR)" />
+    </div>
+    <div>
+        <label class="form-label" for="Date">Departure date</label>
+        <input id="Date" name="Date" type="date" value="@Model.Date?.ToString("yyyy-MM-dd")" class="form-control" data-min-today />
+    </div>
+    <div>
+        <label class="form-label" for="Passengers">Passengers</label>
+        <select id="Passengers" name="Passengers" class="form-select">
+            @for (var i = 1; i <= 9; i++)
+            {
+                <option value="@i" selected="@(Model.Passengers == i)">@i</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-brand sf-submit">Search</button>
+</form>

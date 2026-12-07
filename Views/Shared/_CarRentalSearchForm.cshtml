@@ -1,0 +1,18 @@
+@model CarRentalSearchViewModel
+<form asp-controller="CarRentals" asp-action="Search" method="get" class="search-form search-form-cars">
+    <div>
+        <label class="form-label" for="PickupLocation">Pickup location</label>
+        <input id="PickupLocation" name="PickupLocation" value="@Model.PickupLocation" class="form-control" placeholder="e.g., Toronto, Vancouver, Montreal" />
+    </div>
+    <div>
+        <label class="form-label" for="CarType">Car type</label>
+        <select id="CarType" name="CarType" class="form-select">
+            <option value="">Any type</option>
+            @foreach (var type in new[] { "Compact", "Midsize", "SUV", "Minivan", "Convertible" }.Union(Model.AllCarTypes).OrderBy(t => t))
+            {
+                <option value="@type" selected="@(Model.CarType == type)">@type</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-brand sf-submit">Search</button>
+</form>

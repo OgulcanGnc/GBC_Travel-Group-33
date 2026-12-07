@@ -1,0 +1,27 @@
+@model Hotel
+@{
+    ViewData["Title"] = "Add Hotel";
+}
+
+<h1 class="h3">Add Hotel</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Manage">Manage Hotels</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Add</li>
+    </ol>
+</nav>
+
+<div class="summary-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        <partial name="_Form" model="Model" />
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-brand">Create</button>
+            <a class="btn btn-soft" asp-action="Manage">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

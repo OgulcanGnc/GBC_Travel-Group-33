@@ -1,0 +1,40 @@
+@model IEnumerable<Hotel>
+@{
+    ViewData["Title"] = "Manage Hotels";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Manage Hotels</h1>
+    <a class="btn btn-dark" asp-action="Create">+ Add New Hotel</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                    <th>Name</th>
+                    <th>Location</th>
+                    <th>Stars</th>
+                    <th>Price / Night</th>
+                    <th>Rooms Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.Name</td>
+                    <td>@h.Location</td>
+                    <td>@h.StarRating</td>
+                    <td>$@h.PricePerNight.ToString("N0")</td>
+                    <td>@h.RoomsAvailable</td>
+                    <td class="text-nowrap">
+                        <a class="btn btn-outline-dark btn-sm" asp-action="Edit" asp-route-id="@h.Id">Edit</a>
+                        <a class="btn btn-outline-dark btn-sm" asp-action="Delete" asp-route-id="@h.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

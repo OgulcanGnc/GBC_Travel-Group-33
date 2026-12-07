@@ -1,0 +1,56 @@
+@model Flight
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Airline" class="form-label"></label>
+        <input asp-for="Airline" class="form-control" />
+        <span asp-validation-for="Airline" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="FlightNumber" class="form-label"></label>
+        <input asp-for="FlightNumber" class="form-control" />
+        <span asp-validation-for="FlightNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Origin" class="form-label"></label>
+        <input asp-for="Origin" class="form-control" />
+        <span asp-validation-for="Origin" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Destination" class="form-label"></label>
+        <input asp-for="Destination" class="form-control" />
+        <span asp-validation-for="Destination" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DepartureTime" class="form-label"></label>
+        <input asp-for="DepartureTime" class="form-control" min="2026-01-01T00:00" max="2035-12-31T23:59" />        <span asp-validation-for="DepartureTime" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="ArrivalTime" class="form-label"></label>
+        <input asp-for="ArrivalTime" class="form-control" min="2026-01-01T00:00" max="2035-12-31T23:59" />        <span asp-validation-for="ArrivalTime" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Stops" class="form-label"></label>
+        <input asp-for="Stops" class="form-control" />
+        <span asp-validation-for="Stops" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SeatsAvailable" class="form-label"></label>
+        <input asp-for="SeatsAvailable" class="form-control" />
+        <span asp-validation-for="SeatsAvailable" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label><span class="text-muted small"> (optional)</span>
+        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="ImageUrl" class="form-label"></label><span class="text-muted small"> (optional)</span>
+        <input asp-for="ImageUrl" class="form-control" />
+        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+    </div>
+</div>

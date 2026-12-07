@@ -1,0 +1,51 @@
+@model CarRental
+<div class="card result-card mb-3">
+    <div class="row g-0">
+        <div class="col-md-4 col-lg-3">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name" class="hotel-thumb car-thumb" loading="lazy" />
+            }
+            else
+            {
+                <div class="hotel-thumb deal-route-panel">
+                    <div class="deal-codes car-panel-title">@Model.CarType</div>
+                    <div class="deal-codes-sub">@Model.Company</div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8 col-lg-9">
+            <div class="card-body hotel-body">
+                <div class="hotel-info">
+                    <h5 class="card-title mb-1">@Model.Model <span class="text-muted">@Model.Company</span></h5>
+                    <div class="summary-location mb-2 small">
+                        <svg class="icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+                            <path fill="currentColor" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                        </svg>
+                        <span>Pickup: @Model.PickupLocation</span>
+                    </div>
+                    <ul class="amenity-list mb-0">
+                        <li class="amenity-chip">@Model.CarType</li>
+                        <li class="amenity-chip">@Model.Company</li>
+                    </ul>
+                </div>
+                <div class="hotel-price text-end">
+                    <div class="price">$@Model.PricePerDay.ToString("N0") <span class="per">/ day</span></div>
+                    @if (Model.CarsAvailable == 0)
+                    {
+                        <span class="badge-low d-inline-block my-2">Sold out</span>
+                    }
+                    else if (Model.CarsAvailable <= 3)
+                    {
+                        <span class="badge-low d-inline-block my-2">Only @Model.CarsAvailable cars left</span>
+                    }
+                    else
+                    {
+                        <div class="my-2"><span class="rooms-pill">@Model.CarsAvailable cars available</span></div>
+                    }
+                    <div><a class="btn btn-brand btn-sm" asp-controller="CarRentals" asp-action="Details" asp-route-id="@Model.Id">View details</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,91 @@
+@model CarRental
+@{
+    ViewData["Title"] = Model.Name;
+    var backUrl = ViewBag.BackUrl as string ?? Url.Action("Index", "CarRentals");
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Car Rentals</a></li>
+        <li class="breadcrumb-item"><a href="@backUrl">Search results</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-6 d-flex">
+        <div class="gallery-main gallery-fill car-gallery">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="@Model.Name" />
+            }
+            else
+            {
+                <div class="deal-route-panel">
+                    <div class="deal-codes car-panel-title">@Model.CarType</div>
+                    <div class="deal-codes-sub">@Model.Company</div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="summary-card h-100">
+            <h1 class="h3 mb-1">@Model.Model <span class="text-muted">@Model.Company</span></h1>
+            <div class="summary-location">
+                <svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path fill="currentColor" d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+                </svg>
+                <span>Pickup: @Model.PickupLocation</span>
+            </div>
+
+            <hr />
+
+            <div class="d-flex align-items-end justify-content-between flex-wrap gap-2">
+                <div class="price big">$@Model.PricePerDay.ToString("N0") <span class="per">/ day</span></div>
+                @if (Model.CarsAvailable == 0)
+                {
+                    <span class="badge-low">Sold out</span>
+                }
+                else if (Model.CarsAvailable <= 3)
+                {
+                    <span class="badge-low">Only @Model.CarsAvailable cars left</span>
+                }
+                else
+                {
+                    <span class="rooms-pill">Cars available: <strong>@Model.CarsAvailable</strong></span>
+                }
+            </div>
+
+            <hr />
+
+            <h2 class="summary-heading">Rental info</h2>
+            <ul class="amenity-list">
+                <li class="amenity-chip">@Model.CarType</li>
+                <li class="amenity-chip">@Model.Company</li>
+                <li class="amenity-chip">@Model.PickupLocation</li>
+            </ul>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="summary-desc">@Model.Description</p>
+            }
+
+            <div class="d-flex flex-wrap gap-2">
+                @if (!User.IsInRole("Admin"))
+                {
+                    @if (Model.CarsAvailable > 0)
+                    {
+                        <a class="btn btn-brand" asp-controller="Bookings" asp-action="Create" asp-route-carRentalId="@Model.Id">Book this car</a>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-brand" disabled>Sold out</button>
+                    }
+                }
+                <a class="btn btn-soft" href="@backUrl">&larr; Back to search results</a>
+                <a class="btn btn-soft" asp-action="Index">All car rentals</a>
+            </div>
+        </div>
+    </div>
+</div>

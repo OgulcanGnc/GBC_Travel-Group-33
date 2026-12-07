@@ -1,0 +1,35 @@
+@model Hotel
+@{
+    ViewData["Title"] = "Delete Hotel";
+    var hasBookings = ViewBag.HasBookings as bool? ?? false;
+}
+
+<h1 class="h3">Delete Hotel</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Manage">Manage Hotels</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Delete</li>
+    </ol>
+</nav>
+
+<div class="summary-card">
+    <div class="alert alert-warning">Are you sure you want to delete this hotel? This cannot be undone.</div>
+    @if (hasBookings)
+    {
+        <div class="alert alert-danger">This listing already has bookings, so it can't be deleted.</div>
+    }
+
+    <h2 class="h5">@(Model.Name)</h2>
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Location</dt><dd class="col-sm-8">@(Model.Location)</dd>
+        <dt class="col-sm-4">Address</dt><dd class="col-sm-8">@(Model.Address)</dd>
+        <dt class="col-sm-4">Stars</dt><dd class="col-sm-8">@(Model.StarRating)</dd>
+        <dt class="col-sm-4">Price per night</dt><dd class="col-sm-8">@("$" + Model.PricePerNight.ToString("N2"))</dd>
+        <dt class="col-sm-4">Rooms available</dt><dd class="col-sm-8">@(Model.RoomsAvailable)</dd>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger" disabled="@hasBookings">Delete</button>
+        <a class="btn btn-soft" asp-action="Manage">Cancel</a>
+    </form>
+</div>

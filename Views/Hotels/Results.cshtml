@@ -1,0 +1,59 @@
+@model HotelSearchViewModel
+@{
+    ViewData["Title"] = ViewData["PageTitle"]?.ToString() ?? "Hotel Search Results";
+}
+
+<div class="card mb-4"><div class="card-body"><partial name="_HotelSearchForm" model="Model" /></div></div>
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <form id="filterForm" asp-action="Search" method="get" class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Filter</h2>
+                <input type="hidden" name="Location" value="@Model.Location" />
+                <input type="hidden" name="MinStars" value="@Model.MinStars" />
+                <input type="hidden" name="Rooms" value="@Model.Rooms" />
+
+                <label class="form-label">Price per night</label>
+                <div class="input-group mb-3">
+                    <input name="MinPrice" type="number" min="0" step="1" class="form-control" placeholder="Min $" value="@Model.MinPrice" />
+                    <input name="MaxPrice" type="number" min="0" step="1" class="form-control" placeholder="Max $" value="@Model.MaxPrice" />
+                </div>
+
+                <button type="submit" class="btn btn-brand w-100">Apply filters</button>
+                <a class="btn btn-link w-100 mt-1" asp-action="Search" asp-route-Location="@Model.Location"
+                   asp-route-MinStars="@Model.MinStars" asp-route-Rooms="@Model.Rooms">Clear filters</a>
+            </div>
+        </form>
+    </aside>
+
+    <section class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h1 class="h5 mb-0">@Model.Results.Count hotel@(Model.Results.Count == 1 ? "" : "s") found</h1>
+            <div class="d-flex align-items-center gap-2">
+                <label for="Sort" class="small text-muted mb-0">Sort by</label>
+                <select id="Sort" name="Sort" form="filterForm" class="form-select form-select-sm w-auto" data-autosubmit>
+                    <option value="price_asc" selected="@(Model.Sort is null or "price_asc")">Price: low to high</option>
+                    <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+                    <option value="rating_desc" selected="@(Model.Sort == "rating_desc")">Rating: highest first</option>
+                </select>
+            </div>
+        </div>
+
+        @if (Model.Results.Any())
+        {
+            @foreach (var hotel in Model.Results)
+            {
+                <partial name="_HotelCard" model="hotel" />
+            }
+        }
+        else
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>No hotels match your search.</strong>
+                Try a different location, a lower star rating, or fewer rooms.
+                <a asp-action="Index" class="alert-link">See all hotels</a>
+            </div>
+        }
+    </section>
+</div>

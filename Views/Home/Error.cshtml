@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Error";
+    var errorCode = ViewData["Code"]?.ToString();
+    var requestId = ViewData["RequestId"]?.ToString();
+}
+<div class="text-center py-5">
+    <h1 class="display-6 mb-2">Something went wrong</h1>
+    @if (!string.IsNullOrEmpty(errorCode))
+    {
+        <p class="text-muted">Error code : @errorCode </p>
+    }
+    <p>We couldn't complete that request. Please try again, or go back to the home page.</p>
+    <a class="btn btn-brand" asp-controller="Home" asp-action="Index">Back to home</a>
+    @if (!string.IsNullOrEmpty(requestId))
+    {
+        <p class="text-muted small mt-4 mb-0">Request ID: @requestId</p>
+    }
+</div>

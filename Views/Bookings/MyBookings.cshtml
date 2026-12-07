@@ -1,0 +1,56 @@
+@model List<Booking>
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<h1 class="h3 mb-3">My Bookings</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info" role="alert">
+        <strong>No bookings yet.</strong>
+        Find something to book:
+        <a asp-controller="Flights" asp-action="Index" class="alert-link">flights</a>,
+        <a asp-controller="Hotels" asp-action="Index" class="alert-link">hotels</a> or
+        <a asp-controller="CarRentals" asp-action="Index" class="alert-link">car rentals</a>.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Ref</th>
+                    <th>Service</th>
+                    <th>Listing</th>
+                    <th>Date</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th>Booked on</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">#@b.Id</td>
+                        <td>@b.ServiceName</td>
+                        <td>@b.ListingTitle</td>
+                        <td>@b.DateText</td>
+                        <td>@b.QuantityText</td>
+                        <td class="fw-bold">$@b.TotalPrice.ToString("N2")</td>
+                        <td class="text-muted small">@b.BookedOn.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (b.ListingId != null)
+                            {
+                                <a asp-controller="@b.ListingController" asp-action="Details" asp-route-id="@b.ListingId">View listing</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

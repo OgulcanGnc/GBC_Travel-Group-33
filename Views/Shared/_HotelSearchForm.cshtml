@@ -1,0 +1,27 @@
+@model HotelSearchViewModel
+<form asp-controller="Hotels" asp-action="Search" method="get" class="search-form search-form-hotels">
+    <div>
+        <label class="form-label" for="Location">Location</label>
+        <input id="Location" name="Location" value="@Model.Location" class="form-control" placeholder="e.g., Toronto, Vancouver, Banff" />
+    </div>
+    <div>
+        <label class="form-label" for="MinStars">Minimum star rating</label>
+        <select id="MinStars" name="MinStars" class="form-select">
+            <option value="">Any rating</option>
+            @for (var s = 2; s <= 5; s++)
+            {
+                <option value="@s" selected="@(Model.MinStars == s)">@s+ stars</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label class="form-label" for="Rooms">Rooms</label>
+        <select id="Rooms" name="Rooms" class="form-select">
+            @for (var r = 1; r <= 9; r++)
+            {
+                <option value="@r" selected="@(Model.Rooms == r)">@r</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-brand sf-submit">Search</button>
+</form>

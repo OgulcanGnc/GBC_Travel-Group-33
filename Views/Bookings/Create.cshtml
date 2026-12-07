@@ -1,0 +1,125 @@
+@model BookingCreateViewModel
+@{
+    ViewData["Title"] = Model.PageTitle;
+    var listingController = Model.ServiceType switch
+    {
+        ServiceType.Flight => "Flights",
+        ServiceType.Hotel => "Hotels",
+        _ => "CarRentals"
+    };
+    var listingId = Model.FlightId ?? Model.HotelId ?? Model.CarRentalId;
+}
+
+<h1 class="h3 mb-1">@Model.PageTitle</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="@listingController" asp-action="Index">@(listingController == "CarRentals" ? "Car Rentals" : listingController)</a></li>
+        <li class="breadcrumb-item"><a asp-controller="@listingController" asp-action="Details" asp-route-id="@listingId">@Model.Title</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Book</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    @* 1. Summary of the listing being booked *@
+    <div class="col-lg-5">
+        <div class="summary-card h-100">
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <div class="gallery-main mb-3"><img src="@Model.ImageUrl" alt="@Model.Title" /></div>
+            }
+            <h2 class="h4 mb-1">@Model.Title</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Detail))
+            {
+                <div class="stars mb-1">@Model.Detail</div>
+            }
+            <div class="text-muted small mb-3">@Model.Subtitle</div>
+            <div class="price">$@Model.UnitPrice.ToString("N0") <span class="per">@Model.UnitLabel</span></div>
+            <div class="mt-2"><span class="rooms-pill">@Model.AvailableLabel: <strong>@Model.Available</strong></span></div>
+        </div>
+    </div>
+
+    @* 2. Booking fields for this service *@
+    <div class="col-lg-7">
+        <div class="summary-card h-100">
+            <h2 class="h5 mb-3">Your Booking</h2>
+
+            <form asp-action="Create" method="post" id="bookingForm" data-unit-price="@Model.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-needs-dates="@Model.NeedsDates.ToString().ToLower()">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" asp-for="FlightId" />
+                <input type="hidden" asp-for="HotelId" />
+                <input type="hidden" asp-for="CarRentalId" />
+
+                <div class="row g-3">
+                    @if (Model.NeedsDates)
+                    {
+                        <div class="col-md-5">
+                            <label asp-for="StartDate" class="form-label">@Model.StartLabel</label>
+                            <input asp-for="StartDate" type="date" class="form-control" data-min-today />
+                            <span asp-validation-for="StartDate" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label asp-for="Duration" class="form-label">@Model.DurationLabel</label>
+                            <input asp-for="Duration" type="number" min="1" class="form-control" />
+                            <span asp-validation-for="Duration" class="text-danger small"></span>
+                        </div>
+                    }
+                    <div class="@(Model.NeedsDates ? "col-md-4 col-6" : "col-md-5")">
+                        <label asp-for="Quantity" class="form-label">@Model.QuantityLabel</label>
+                        <input asp-for="Quantity" type="number" min="1" class="form-control" />
+                        <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        <div class="form-text">1 to @Model.Available @Model.QuantityNoun</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="bookingFor">Booking for</label>
+                        <input id="bookingFor" class="form-control" value="@User.Identity?.Name" readonly />
+                    </div>
+                </div>
+
+                @* 3. Total (preview only - the saved total is calculated on the server) *@
+                <hr />
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted" id="totalBreakdown"></div>
+                        <div class="fw-bold fs-5">Total</div>
+                    </div>
+                    <div class="fw-bold fs-4" id="totalPreview">$@Model.UnitPrice.ToString("N2")</div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-brand">Confirm Booking</button>
+                    <a class="btn btn-soft" asp-controller="@listingController" asp-action="Details" asp-route-id="@listingId">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Optional total preview. The price that is saved is always calculated on the server.
+        (function () {
+            var form = document.getElementById('bookingForm');
+            var unit = parseFloat(form.dataset.unitPrice);
+            var needsDates = form.dataset.needsDates === 'true';
+            var qty = document.getElementById('Quantity');
+            var dur = document.getElementById('Duration');
+            var total = document.getElementById('totalPreview');
+            var breakdown = document.getElementById('totalBreakdown');
+
+            function update() {
+                var q = parseInt(qty.value, 10);
+                var d = needsDates && dur ? parseInt(dur.value, 10) : 1;
+                if (isNaN(q) || q < 1 || isNaN(d) || d < 1) { total.textContent = '-'; breakdown.textContent = ''; return; }
+                var amount = unit * q * d;
+                total.textContent = '$' + amount.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                breakdown.textContent = '$' + unit + (needsDates ? ' \u00D7 ' + d : '') + ' \u00D7 ' + q;
+            }
+            qty.addEventListener('input', update);
+            if (dur) { dur.addEventListener('input', update); }
+            update();
+        })();
+    </script>
+}

@@ -1,0 +1,35 @@
+@model Flight
+@{
+    ViewData["Title"] = "Delete Flight";
+    var hasBookings = ViewBag.HasBookings as bool? ?? false;
+}
+
+<h1 class="h3">Delete Flight</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Manage">Manage Flights</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Delete</li>
+    </ol>
+</nav>
+
+<div class="summary-card">
+    <div class="alert alert-warning">Are you sure you want to delete this flight? This cannot be undone.</div>
+    @if (hasBookings)
+    {
+        <div class="alert alert-danger">This listing already has bookings, so it can't be deleted.</div>
+    }
+
+    <h2 class="h5">@($"{Model.Airline} {Model.FlightNumber}")</h2>
+    <dl class="row mb-4">
+        <dt class="col-sm-4">Route</dt><dd class="col-sm-8">@(Model.Origin + " \u2192 " + Model.Destination)</dd>
+        <dt class="col-sm-4">Departure</dt><dd class="col-sm-8">@(Model.DepartureTime.ToString("yyyy-MM-dd HH:mm"))</dd>
+        <dt class="col-sm-4">Arrival</dt><dd class="col-sm-8">@(Model.ArrivalTime.ToString("yyyy-MM-dd HH:mm"))</dd>
+        <dt class="col-sm-4">Price</dt><dd class="col-sm-8">@("$" + Model.Price.ToString("N2"))</dd>
+        <dt class="col-sm-4">Seats available</dt><dd class="col-sm-8">@(Model.SeatsAvailable)</dd>
+    </dl>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger" disabled="@hasBookings">Delete</button>
+        <a class="btn btn-soft" asp-action="Manage">Cancel</a>
+    </form>
+</div>
